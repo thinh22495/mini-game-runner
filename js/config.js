@@ -44,14 +44,43 @@ const RANKS = [
   { min: 10000, label: '👑 CTO',                 color: '#FF4F4F' },
 ];
 
-const MILESTONES = [
-  { yr: 1,  msg: 'Qua thử việc! 🎉' },
-  { yr: 2,  msg: 'Lên Junior rồi!' },
-  { yr: 3,  msg: 'Bắt đầu mentor!' },
-  { yr: 5,  msg: 'Nửa thập kỷ! 🎊' },
-  { yr: 7,  msg: 'Senior Developer!' },
-  { yr: 10, msg: '10 NĂM HUYỀN THOẠI! 👑' },
-];
+const MILESTONES_BY_GROUP = {
+  tech: [
+    { yr: 1,  msg: 'Commit đầu tiên không có lỗi! 🎉' },
+    { yr: 2,  msg: 'Stack Overflow mở sẵn 24/7 💻' },
+    { yr: 3,  msg: 'Bắt đầu review code người khác 🧐' },
+    { yr: 5,  msg: 'Nửa thập kỷ — bug vẫn còn đó! 🐛' },
+    { yr: 7,  msg: 'Senior rồi vẫn Google mỗi ngày 😅' },
+    { yr: 10, msg: '10 NĂM HUYỀN THOẠI! 👑' },
+  ],
+  design: [
+    { yr: 1,  msg: 'Figma mở 30 tab vẫn ổn! 🎨' },
+    { yr: 2,  msg: 'Nói "user research" như thở 💬' },
+    { yr: 3,  msg: 'Roadmap dày hơn từ điển 📋' },
+    { yr: 5,  msg: 'Nửa thập kỷ — vẫn pivot tiếp! 🔄' },
+    { yr: 7,  msg: 'Deadline luôn là "hôm qua" 📅' },
+    { yr: 10, msg: '10 NĂM HUYỀN THOẠI! 👑' },
+  ],
+  ops: [
+    { yr: 1,  msg: 'Sống sót tuần đầu làm việc! 🎉' },
+    { yr: 2,  msg: 'Email nhanh nhất công ty ⚡' },
+    { yr: 3,  msg: 'Xương sống vô hình của team 💪' },
+    { yr: 5,  msg: 'Nửa thập kỷ giữ công ty vững! 🏢' },
+    { yr: 7,  msg: 'Biết hết bí mật nội bộ 🤫' },
+    { yr: 10, msg: '10 NĂM HUYỀN THOẠI! 👑' },
+  ],
+};
+
+const _TECH_ROLES   = ['Frontend Developer','Backend Developer','Fullstack Developer',
+                       'Mobile Developer','DevOps Engineer','Data Engineer','QA Engineer'];
+const _DESIGN_ROLES = ['UI/UX Designer','Product Manager','Project Manager',
+                       'Business Analyst','Scrum Master'];
+
+function getMilestones(role) {
+  if (_TECH_ROLES.includes(role))   return MILESTONES_BY_GROUP.tech;
+  if (_DESIGN_ROLES.includes(role)) return MILESTONES_BY_GROUP.design;
+  return MILESTONES_BY_GROUP.ops;
+}
 
 const INSTRUCTIONS = {
   controls: [

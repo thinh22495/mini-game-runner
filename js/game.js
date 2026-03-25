@@ -499,7 +499,7 @@ class Game {
 
   // ── MILESTONE ────────────────────────────────────────────────
   _checkMilestone() {
-    const m = MILESTONES.find(m => m.yr === this.curYear && this.lastMsYr < this.curYear);
+    const m = getMilestones(this.pRole).find(m => m.yr === this.curYear && this.lastMsYr < this.curYear);
     if (!m) return;
     this.lastMsYr = this.curYear;
     document.getElementById('myr').textContent = 'YEAR ' + this.curYear;
