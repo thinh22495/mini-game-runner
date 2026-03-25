@@ -125,6 +125,7 @@ class Game {
 
     // Game over
     document.getElementById('bRestart').addEventListener('click', () => this._onRestart());
+    document.getElementById('bCopy').addEventListener('click',    () => this._onCopy());
     document.getElementById('bShare').addEventListener('click',   () => this._onShare());
     document.getElementById('bMenuOver').addEventListener('click',() => this._goToStart());
 
@@ -307,18 +308,120 @@ class Game {
     this.state = 'PLAYING';
   }
 
-  _onShare() {
+  _onCopy() {
     const rank = getRank(this.score);
     const txt  = `🎮 VHEC Runner – 10 Năm Hành Trình\n👤 ${this.pName} | ${this.pRole}\n⭐ Score: ${this.score.toLocaleString()}\n🏆 Rank: ${rank.label}\n📅 Đạt đến: Năm ${this.curYear}/10\n\n#VHEC10Years #VHEC`;
+    const b    = document.getElementById('bCopy');
     if (navigator.clipboard) {
       navigator.clipboard.writeText(txt).then(() => {
-        const b = document.getElementById('bShare');
         b.textContent = '✓ ĐÃ COPY!';
-        setTimeout(() => (b.textContent = '⚡ COPY KẾT QUẢ'), 2000);
+        setTimeout(() => (b.textContent = '⚡ SAO CHÉP'), 2000);
       });
     } else {
       alert(txt);
     }
+  }
+
+  _showToast(msg, durationMs = 4000) {
+    const el = document.getElementById('shareToast');
+    if (!el) return;
+    if (this._toastTimer) clearTimeout(this._toastTimer);
+    el.classList.remove('hide', 'toast-exit');
+    el.textContent = msg;
+    void el.offsetWidth; // force reflow để restart animation
+    el.classList.add('toast-enter');
+    this._toastTimer = setTimeout(() => {
+      el.classList.remove('toast-enter');
+      el.classList.add('toast-exit');
+      setTimeout(() => {
+        el.classList.add('hide');
+        el.classList.remove('toast-exit');
+      }, 400);
+    }, durationMs);
+  }
+
+  _openFacebookPost(txt) {
+    const fbShare = 'https://www.facebook.com/sharer/sharer.php'
+      + '?u=' + encodeURIComponent(window.location.href)
+      + '&quote=' + encodeURIComponent(txt);
+    window.open(fbShare, '_blank', 'noopener,width=580,height=500');
+  }
+
+  async _onShare() {
+    const btn  = document.getElementById('bShare');
+    const rank = getRank(this.score);
+    const txt  = `🎮 VHEC Runner – 10 Năm Hành Trình\n👤 ${this.pName} | ${this.pRole}\n⭐ Score: ${this.score.toLocaleString()}\n🏆 Rank: ${rank.label}\n📅 Đạt đến: Năm ${this.curYear}/10\n\n#VHEC10Years #VHEC`;
+
+    // Guard: html2canvas chưa load
+    if (typeof html2canvas === 'undefined') {
+      if (navigator.clipboard) await navigator.clipboard.writeText(txt).catch(() => {});
+      this._openFacebookPost(txt);
+      this._showToast('📋 Text đã copy!\nDán vào bài đăng Facebook.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Đang xử lý...';
+
+    let imageBlob = null;
+    try {
+      const card   = document.querySelector('.r-card');
+      const canvas = await html2canvas(card, {
+        backgroundColor: '#0e0923',
+        scale: 2,
+        useCORS: true,
+        allowTaint: false,
+        logging: false,
+        removeContainer: true,
+      });
+      imageBlob = await new Promise(r => canvas.toBlob(b => r(b), 'image/png'));
+    } catch (err) {
+      console.warn('[Share] html2canvas failed:', err);
+    }
+
+    btn.disabled = false;
+    btn.textContent = '📤 CHIA SẺ';
+
+    // Không capture được ảnh: text-only fallback
+    if (!imageBlob) {
+      if (navigator.clipboard) await navigator.clipboard.writeText(txt).catch(() => {});
+      this._openFacebookPost(txt);
+      this._showToast('📋 Text đã copy!\nDán vào bài đăng Facebook.');
+      return;
+    }
+
+    const imageFile = new File([imageBlob], 'vhec-runner-result.png', { type: 'image/png' });
+
+    // TIER 1: Web Share API (mobile) — native share sheet có Facebook
+    if (navigator.canShare && navigator.canShare({ files: [imageFile] })) {
+      try {
+        await navigator.share({ files: [imageFile], title: 'VHEC Runner – Kết quả của tôi', text: txt });
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return; // user huỷ
+        console.warn('[Share] Web Share failed:', err);
+      }
+    }
+
+    // TIER 2: Copy ảnh vào clipboard + mở Facebook dialog
+    if (window.ClipboardItem && navigator.clipboard?.write) {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': imageBlob })]);
+        this._openFacebookPost(txt);
+        this._showToast('🖼 Ảnh đã copy!\nPaste ảnh (Ctrl+V) vào bài đăng Facebook.');
+        return;
+      } catch (err) {
+        console.warn('[Share] Clipboard image write failed:', err);
+      }
+    }
+
+    // TIER 3: Tải ảnh về + mở Facebook dialog
+    const url = URL.createObjectURL(imageBlob);
+    const a   = document.createElement('a');
+    a.href = url; a.download = 'vhec-runner-result.png'; a.click();
+    URL.revokeObjectURL(url);
+    this._openFacebookPost(txt);
+    this._showToast('💾 Ảnh đã tải về!\nĐính kèm ảnh vào bài đăng Facebook.');
   }
 
   // ── TUTORIAL CONTENT ─────────────────────────────────────────

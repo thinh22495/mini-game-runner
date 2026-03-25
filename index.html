@@ -226,11 +226,15 @@
 
       <div class="r-actions">
         <button class="btn-restart"       id="bRestart">↩ CHƠI LẠI</button>
-        <button class="btn-restart share" id="bShare">⚡ COPY KẾT QUẢ</button>
+        <button class="btn-restart copy"  id="bCopy">⚡ SAO CHÉP</button>
+        <button class="btn-restart share" id="bShare">📤 CHIA SẺ</button>
         <button class="btn-restart menu"  id="bMenuOver">🏠 MENU</button>
       </div>
     </div>
   </div>
+
+  <!-- ── SHARE TOAST ──────────────────────────────────────── -->
+  <div id="shareToast" class="share-toast hide"></div>
 
 </div><!-- /#wrap -->
 
@@ -244,6 +248,7 @@
 <script src="js/background.js"></script>
 <script src="js/particles.js"></script>
 <script src="js/entities.js"></script>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
 <script src="js/game.js"></script>
 
 </body>

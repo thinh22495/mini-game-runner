@@ -706,8 +706,40 @@ canvas {
 }
 
 .btn-restart:hover       { border-color: #FFD700; color: #FFD700; background: rgba(255,215,0,.08); }
+.btn-restart.copy:hover  { border-color: #FFD700; color: #FFD700; background: rgba(255,215,0,.08); }
 .btn-restart.share:hover { border-color: #58a6ff; color: #58a6ff; background: rgba(88,166,255,.08); }
 .btn-restart.menu:hover  { border-color: #FF69B4; color: #FF69B4; background: rgba(255,105,180,.08); }
+
+/* ── SHARE TOAST ─────────────────────────────────────────── */
+.share-toast {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(14, 9, 35, 0.96);
+  border: 1px solid rgba(88, 166, 255, 0.45);
+  border-radius: 8px;
+  color: #c8d8ff;
+  font-size: .78rem;
+  padding: 10px 20px;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  max-width: 90%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.5;
+}
+.share-toast.toast-enter { animation: toastIn .3s ease forwards; }
+.share-toast.toast-exit  { animation: toastOut .4s ease forwards; }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+@keyframes toastOut {
+  from { opacity: 1; transform: translateX(-50%) translateY(0); }
+  to   { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+}
 
 /* ── FOOTER ──────────────────────────────────────────────── */
 footer {
