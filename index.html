@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VHEC – 10 Năm Hành Trình</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="wrap">
+  <canvas id="c" width="800" height="450"></canvas>
+
+  <!-- ── HUD (visible during gameplay) ────────────────────── -->
+  <div id="hud" class="hide">
+    <div>
+      <div id="sc"  class="h-score">0</div>
+      <div id="yr"  class="h-info">YEAR 1 / 10</div>
+    </div>
+    <div style="text-align:right">
+      <div id="spd" class="h-info">SPD 1.0×</div>
+      <div id="pn"  class="h-info"></div>
+    </div>
+  </div>
+
+  <!-- ── GAME CONTROL BUTTONS (pause / stop) ──────────────── -->
+  <div id="gameBtns" class="hide">
+    <button id="bPause" class="gbtn" title="Tạm dừng (P)">&#9646;&#9646;</button>
+    <button id="bStop"  class="gbtn gbtn-stop" title="Dừng game">&#9632;</button>
+  </div>
+
+  <!-- ── STATUS BADGES ────────────────────────────────────── -->
+  <div id="fx"></div>
+
+  <!-- ── COMBO DISPLAY ────────────────────────────────────── -->
+  <div id="combo"></div>
+
+  <!-- ── YEAR MILESTONE POPUP ─────────────────────────────── -->
+  <div id="ms">
+    <div id="myr" class="ms-yr"></div>
+    <div id="mtx" class="ms-tx"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       START SCREEN
+  ═════════════════════════════════════════════════════════ -->
+  <div class="ov" id="sStart">
+
+    <!-- Icon buttons (always visible in start overlay) -->
+    <div class="start-icons">
+      <button id="bSettings"    class="icon-btn" title="Cài đặt">⚙</button>
+      <button id="bLeaderboard" class="icon-btn" title="Bảng xếp hạng">🏆</button>
+    </div>
+
+    <!-- ── Main form ─────────────────────────────────────── -->
+    <div id="startMain">
+      <div class="logo">VHEC RUNNER</div>
+      <div class="sub">// 10 NĂM HÀNH TRÌNH &nbsp;·&nbsp; 2016–2026</div>
+
+      <div class="ig">
+        <label>TÊN CỦA BẠN</label>
+        <input id="iName" type="text" placeholder="Nhập tên..." maxlength="20" autofocus>
+      </div>
+
+      <div class="ig">
+        <label>VAI TRÒ CỦA BẠN</label>
+        <select id="iRole">
+          <optgroup label="── Kỹ thuật">
+            <option>Frontend Developer</option>
+            <option>Backend Developer</option>
+            <option>Fullstack Developer</option>
+            <option>Mobile Developer</option>
+            <option>DevOps Engineer</option>
+            <option>Data Engineer</option>
+            <option>QA Engineer</option>
+          </optgroup>
+          <optgroup label="── Thiết kế / Sản phẩm">
+            <option>UI/UX Designer</option>
+            <option>Product Manager</option>
+            <option>Project Manager</option>
+            <option>Business Analyst</option>
+            <option>Scrum Master</option>
+          </optgroup>
+          <optgroup label="── Vận hành / Hỗ trợ">
+            <option>Hành chính</option>
+            <option>Nhân sự (HR)</option>
+            <option>Kế toán</option>
+            <option>Office Manager</option>
+            <option>Marketing</option>
+            <option>Sales</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <button class="btn-primary" id="bStart">&gt;_ TIẾP THEO</button>
+      <div class="hint">SPACE / ↑ &nbsp;NHẢY (2×) &nbsp;|&nbsp; ↓ &nbsp;CÚI &nbsp;|&nbsp; P &nbsp;TẠM DỪNG</div>
+    </div>
+
+    <!-- ── Settings sub-panel ────────────────────────────── -->
+    <div id="sPanSettings" class="sub-panel hide">
+      <div class="sub-panel-title">⚙ CÀI ĐẶT</div>
+
+      <div class="setting-row">
+        <span>Nhạc nền</span>
+        <button id="sBGM" class="toggle-btn on">BẬT</button>
+      </div>
+
+      <div class="setting-row">
+        <span>Âm thanh hiệu ứng</span>
+        <button id="sSFX" class="toggle-btn on">BẬT</button>
+      </div>
+
+      <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <span>Kích thước màn hình</span>
+        <div class="size-btns" id="sSizeBtns">
+          <button class="size-btn" data-idx="0">75%</button>
+          <button class="size-btn active" data-idx="1">100%</button>
+          <button class="size-btn" data-idx="2">125%</button>
+          <button class="size-btn" data-idx="3">150%</button>
+          <button class="size-btn" data-idx="4">Full</button>
+        </div>
+      </div>
+
+      <button id="bBackSettings" class="btn-back">← Quay lại</button>
+    </div>
+
+    <!-- ── Leaderboard sub-panel ──────────────────────────── -->
+    <div id="sPanLeaderboard" class="sub-panel hide">
+      <div class="sub-panel-title">🏆 BẢNG XẾP HẠNG</div>
+      <div id="lbList" class="lb-list">
+        <div class="lb-loading">Đang tải...</div>
+      </div>
+      <button id="bBackLeaderboard" class="btn-back">← Quay lại</button>
+    </div>
+
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       TUTORIAL / INSTRUCTIONS SCREEN
+  ═════════════════════════════════════════════════════════ -->
+  <div class="ov hide" id="sTut">
+    <div class="tut-title">🎮 HƯỚNG DẪN CHƠI</div>
+
+    <div class="tut-grid">
+      <div class="tut-section">
+        <div class="tut-sec-title">Điều khiển</div>
+        <div id="tutControls"></div>
+      </div>
+
+      <div class="tut-section">
+        <div class="tut-sec-title">Chướng ngại vật</div>
+        <div id="tutObstacles"></div>
+      </div>
+
+      <div class="tut-section">
+        <div class="tut-sec-title">Vật phẩm</div>
+        <div id="tutItems"></div>
+      </div>
+
+      <div class="tut-section">
+        <div class="tut-sec-title">💡 Tips</div>
+        <ul id="tutTips"></ul>
+      </div>
+    </div>
+
+    <button class="btn-ready" id="bReady">▶&nbsp; SẴN SÀNG! BẮT ĐẦU</button>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       PAUSE OVERLAY
+  ═════════════════════════════════════════════════════════ -->
+  <div class="ov hide" id="sPause">
+    <div class="pause-title">⏸ TẠM DỪNG</div>
+
+    <div class="pause-stats">
+      <div class="pause-stat">
+        <div class="pause-stat-val" id="pauseScore">0</div>
+        <div class="pause-stat-lbl">ĐIỂM HIỆN TẠI</div>
+      </div>
+      <div class="pause-stat">
+        <div class="pause-stat-val" id="pauseYear">Năm 1</div>
+        <div class="pause-stat-lbl">TIẾN ĐỘ</div>
+      </div>
+    </div>
+
+    <div class="pause-guide">
+      <div class="pause-guide-title">Tham khảo nhanh</div>
+      <div class="pause-guide-grid">
+        <div class="pg-row"><span class="pg-key">SPACE / ↑</span><span class="pg-desc">Nhảy (2 lần)</span></div>
+        <div class="pg-row"><span class="pg-key" style="color:#ff4444">🐛 Bug</span><span class="pg-desc" style="color:#ff4444">−50 điểm</span></div>
+        <div class="pg-row"><span class="pg-key">↓</span><span class="pg-desc">Cúi người</span></div>
+        <div class="pg-row"><span class="pg-key" style="color:#ff9a3c">📅 Deadline</span><span class="pg-desc" style="color:#ff9a3c">Chậm 3.5s</span></div>
+        <div class="pg-row"><span class="pg-key">P / ESC</span><span class="pg-desc">Tiếp tục</span></div>
+        <div class="pg-row"><span class="pg-key" style="color:#ff1a1a">💀 Prod Err</span><span class="pg-desc" style="color:#ff1a1a">GAME OVER!</span></div>
+        <div class="pg-row"><span class="pg-key" style="color:#00cc66">🚀 Deploy</span><span class="pg-desc" style="color:#00cc66">+50 × combo</span></div>
+        <div class="pg-row"><span class="pg-key" style="color:#f48024">🛡️ SO</span><span class="pg-desc" style="color:#f48024">Shield 8s</span></div>
+        <div class="pg-row"><span class="pg-key" style="color:#ff9a3c">☕ Coffee</span><span class="pg-desc" style="color:#ff9a3c">Boost 5s</span></div>
+      </div>
+    </div>
+
+    <div class="pause-actions">
+      <button class="btn-resume" id="bResume">▶ TIẾP TỤC</button>
+      <button class="btn-quit"   id="bQuit">⏹ THOÁT VỀ MENU</button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       GAME OVER / RESULT SCREEN
+  ═════════════════════════════════════════════════════════ -->
+  <div class="ov hide" id="sOver">
+    <div class="r-title" id="rTitle">// GAME OVER</div>
+
+    <div class="r-card">
+      <div class="r-name"  id="rName">—</div>
+      <div class="r-role"  id="rRole">—</div>
+      <div class="r-score" id="rScore">0</div>
+      <div class="r-rank"  id="rRank">—</div>
+      <div class="r-newhs" id="rNewHs"></div>
+
+      <div class="r-stats">
+        <div>Thời gian</div>        <span id="rTime">0s</span>
+        <div>Năm đạt được</div>     <span id="rYear">—</span>
+        <div>Deploy thành công</div><span id="rDep">0</span>
+        <div>Bug gặp phải</div>     <span id="rBug">0</span>
+      </div>
+
+      <div class="r-actions">
+        <button class="btn-restart"       id="bRestart">↩ CHƠI LẠI</button>
+        <button class="btn-restart share" id="bShare">⚡ COPY KẾT QUẢ</button>
+        <button class="btn-restart menu"  id="bMenuOver">🏠 MENU</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /#wrap -->
+
+<footer>VHEC &nbsp;·&nbsp; 10TH ANNIVERSARY &nbsp;·&nbsp; 2026</footer>
+
+<!-- Scripts – thứ tự load quan trọng -->
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/leaderboard.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/background.js"></script>
+<script src="js/particles.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/game.js"></script>
+
+</body>
+</html>

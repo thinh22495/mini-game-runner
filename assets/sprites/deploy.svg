@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44">
+  <!-- Outer flame -->
+  <path d="M15,28 Q22,42 29,28" fill="#FFAA00"/>
+  <!-- Inner flame -->
+  <path d="M19,28 Q22,36 25,28" fill="#FFF066"/>
+  <!-- Rocket body -->
+  <path d="M22,4 Q33,16 33,28 L11,28 Q11,16 22,4Z" fill="#00CC66"/>
+  <!-- Left fin -->
+  <path d="M11,24 L5,34 L11,30Z" fill="#009944"/>
+  <!-- Right fin -->
+  <path d="M33,24 L39,34 L33,30Z" fill="#009944"/>
+  <!-- Window outer -->
+  <circle cx="22" cy="19" r="5" fill="#CCEFFF"/>
+  <!-- Window inner -->
+  <circle cx="22" cy="19" r="2.5" fill="#0099BB"/>
+  <!-- Score label -->
+  <text x="22" y="42" text-anchor="middle" fill="#00EE77" font-size="8" font-family="Courier New" font-weight="bold">+50</text>
+</svg>
