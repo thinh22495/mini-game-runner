@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 60" width="54" height="60">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44">
   <!-- Warning triangle -->
-  <path d="M27,2 L52,50 L2,50Z" fill="#FF1E1E" stroke="#FF6666" stroke-width="2.5"/>
+  <path d="M22,2 L42,40 L2,40Z" fill="#FF1E1E" stroke="#FF6666" stroke-width="2"/>
   <!-- Exclamation mark -->
-  <text x="27" y="44" text-anchor="middle" fill="white" font-size="26" font-family="Courier New" font-weight="bold">!</text>
+  <text x="22" y="35" text-anchor="middle" fill="white" font-size="22" font-family="Courier New" font-weight="bold">!</text>
   <!-- Label -->
-  <text x="27" y="57" text-anchor="middle" fill="#FF4444" font-size="7" font-family="Courier New">PROD ERR</text>
+  <text x="22" y="43" text-anchor="middle" fill="#FF4444" font-size="6" font-family="Courier New">PROD ERR</text>
 </svg>

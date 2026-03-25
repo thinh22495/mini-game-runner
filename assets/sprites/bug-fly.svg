@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 32" width="36" height="32">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44">
   <!-- Wings (semi-transparent) -->
-  <ellipse cx="9"  cy="12" rx="11" ry="7" fill="rgba(200,80,80,0.3)" transform="rotate(-23,9,12)"/>
-  <ellipse cx="27" cy="12" rx="11" ry="7" fill="rgba(200,80,80,0.3)" transform="rotate(23,27,12)"/>
+  <ellipse cx="13" cy="18" rx="11" ry="7" fill="rgba(200,80,80,0.3)" transform="rotate(-23,13,18)"/>
+  <ellipse cx="31" cy="18" rx="11" ry="7" fill="rgba(200,80,80,0.3)" transform="rotate(23,31,18)"/>
   <!-- Body -->
-  <ellipse cx="18" cy="19" rx="10" ry="8" fill="#CC2200"/>
+  <ellipse cx="22" cy="25" rx="10" ry="8" fill="#CC2200"/>
   <!-- Head -->
-  <circle cx="18" cy="8" r="7" fill="#991100"/>
+  <circle cx="22" cy="14" r="7" fill="#991100"/>
   <!-- Yellow eyes -->
-  <circle cx="14" cy="6" r="2" fill="#FFDD44"/>
-  <circle cx="22" cy="6" r="2" fill="#FFDD44"/>
+  <circle cx="18" cy="12" r="2" fill="#FFDD44"/>
+  <circle cx="26" cy="12" r="2" fill="#FFDD44"/>
 </svg>

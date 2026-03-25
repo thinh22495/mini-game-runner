@@ -441,7 +441,7 @@ canvas {
 /* ── GAME CONTROL BUTTONS ────────────────────────────────── */
 #gameBtns {
   position: absolute;
-  top: 22px;
+  top: 56px;
   right: 12px;
   display: flex;
   gap: 6px;

@@ -266,7 +266,7 @@ const Sprites = (() => {
   }
 
   function _bugCanvas(ctx, x, y, frame) {
-    const bx = x + 19, by = y + 15;
+    const bx = x + 22, by = y + 20;
     const b  = Math.abs(Math.sin(frame * 0.22)) * 3;
 
     // Body
@@ -292,48 +292,48 @@ const Sprites = (() => {
       ctx.beginPath(); ctx.moveTo(bx + 13, ly); ctx.lineTo(bx + 4,  ly + 3); ctx.stroke();
     }
     ctx.fillStyle = '#FF5555'; ctx.font = 'bold 8px Courier New'; ctx.textAlign = 'center';
-    ctx.fillText('BUG', bx, y + 33);
+    ctx.fillText('BUG', bx, y + 41);
   }
 
   function _flyBugCanvas(ctx, x, y, frame) {
-    const bx = x + 16, by = y + 14;
+    const bx = x + 22, by = y + 22;
     const wf = Math.sin(frame * 0.4) * 6;
     ctx.fillStyle = 'rgba(200,80,80,0.3)';
-    ctx.beginPath(); ctx.ellipse(bx - 7, by + wf, 11, 7, -0.4, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(bx + 9, by + wf, 11, 7,  0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(bx - 9, by + wf, 13, 8, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(bx + 9, by + wf, 13, 8,  0.4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#CC2200';
-    ctx.beginPath(); ctx.ellipse(bx, by + 4, 10, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(bx, by + 4, 12, 9, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#991100';
-    ctx.beginPath(); ctx.arc(bx, by - 5, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bx, by - 8, 8, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#FFDD44';
-    ctx.beginPath(); ctx.arc(bx - 3, by - 6, 2, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(bx + 3, by - 6, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bx - 4, by - 10, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bx + 4, by - 10, 2.5, 0, Math.PI * 2); ctx.fill();
   }
 
   function _deadlineCanvas(ctx, x, y, frame) {
     const p = 0.65 + Math.sin(frame * 0.15) * 0.3;
-    _rr(ctx, x + 1, y, 43, 52, 4); ctx.fillStyle = '#180800'; ctx.fill();
+    _rr(ctx, x + 1, y, 42, 43, 4); ctx.fillStyle = '#180800'; ctx.fill();
     ctx.strokeStyle = '#FF9500'; ctx.lineWidth = 2; ctx.stroke();
-    _rr(ctx, x + 1, y, 43, 16, 4); ctx.fillStyle = '#FF9500'; ctx.fill();
-    ctx.fillStyle = '#180800'; ctx.font = 'bold 8px Courier New'; ctx.textAlign = 'center';
-    ctx.fillText('DEADLINE', x + 23, y + 11);
+    _rr(ctx, x + 1, y, 42, 14, 4); ctx.fillStyle = '#FF9500'; ctx.fill();
+    ctx.fillStyle = '#180800'; ctx.font = 'bold 7.5px Courier New'; ctx.textAlign = 'center';
+    ctx.fillText('DEADLINE', x + 22, y + 10);
     ctx.fillStyle = `rgba(255,149,0,${p})`;
-    ctx.font = 'bold 28px Courier New'; ctx.fillText('!', x + 23, y + 43);
-    ctx.fillStyle = '#FF9500'; ctx.font = '7px Courier New';
-    ctx.fillText('TODAY', x + 23, y + 51);
+    ctx.font = 'bold 24px Courier New'; ctx.fillText('!', x + 22, y + 37);
+    ctx.fillStyle = '#FF9500'; ctx.font = '6.5px Courier New';
+    ctx.fillText('TODAY', x + 22, y + 43);
   }
 
   function _prodErrCanvas(ctx, x, y, frame) {
     const p = 0.45 + Math.abs(Math.sin(frame * 0.22)) * 0.55;
     ctx.fillStyle = `rgba(255,25,25,${p})`;
     ctx.beginPath();
-    ctx.moveTo(x + 27, y + 2); ctx.lineTo(x + 52, y + 50); ctx.lineTo(x + 2, y + 50);
+    ctx.moveTo(x + 22, y + 2); ctx.lineTo(x + 42, y + 40); ctx.lineTo(x + 2, y + 40);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#FF6666'; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 26px Courier New'; ctx.textAlign = 'center';
-    ctx.fillText('!', x + 27, y + 44);
-    ctx.fillStyle = '#FF4444'; ctx.font = '7px Courier New';
-    ctx.fillText('PROD ERR', x + 27, y + 57);
+    ctx.strokeStyle = '#FF6666'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 22px Courier New'; ctx.textAlign = 'center';
+    ctx.fillText('!', x + 22, y + 35);
+    ctx.fillStyle = '#FF4444'; ctx.font = '6px Courier New';
+    ctx.fillText('PROD ERR', x + 22, y + 43);
   }
 
   // ── ITEMS (all 44 × 44) ───────────────────────────────────────

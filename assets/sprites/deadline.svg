@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 54" width="46" height="54">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44">
   <!-- Card body -->
-  <rect x="1" y="0" width="44" height="52" rx="4" fill="#180800" stroke="#FF9500" stroke-width="2"/>
+  <rect x="1" y="0" width="42" height="43" rx="4" fill="#180800" stroke="#FF9500" stroke-width="2"/>
   <!-- Header bar -->
-  <rect x="1" y="0" width="44" height="16" rx="4" fill="#FF9500"/>
+  <rect x="1" y="0" width="42" height="14" rx="4" fill="#FF9500"/>
   <!-- Header text -->
-  <text x="23" y="11" text-anchor="middle" fill="#180800" font-size="8" font-family="Courier New" font-weight="bold">DEADLINE</text>
+  <text x="22" y="10" text-anchor="middle" fill="#180800" font-size="7.5" font-family="Courier New" font-weight="bold">DEADLINE</text>
   <!-- Exclamation mark -->
-  <text x="23" y="43" text-anchor="middle" fill="#FF9500" font-size="28" font-family="Courier New" font-weight="bold">!</text>
+  <text x="22" y="37" text-anchor="middle" fill="#FF9500" font-size="24" font-family="Courier New" font-weight="bold">!</text>
   <!-- Today label -->
-  <text x="23" y="51" text-anchor="middle" fill="#FF9500" font-size="7" font-family="Courier New">TODAY</text>
+  <text x="22" y="43" text-anchor="middle" fill="#FF9500" font-size="6.5" font-family="Courier New">TODAY</text>
 </svg>

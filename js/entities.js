@@ -73,10 +73,10 @@ class Obstacle {
     this.type = type; this.x = CONFIG.W + 20; this.alive = true;
     this.anim = Math.random() * Math.PI * 2;
     switch (type) {
-      case 'bug':        this.y = CONFIG.GY + 4;  this.w = 38; this.h = 36; break;
-      case 'fly_bug':    this.y = CONFIG.GY - 82; this.w = 36; this.h = 32; break;
-      case 'deadline':   this.y = CONFIG.GY - 36; this.w = 46; this.h = 54; break;
-      case 'prod_error': this.y = CONFIG.GY - 26; this.w = 54; this.h = 60; break;
+      case 'bug':        this.y = CONFIG.GY + 4;  this.w = 44; this.h = 44; break;
+      case 'fly_bug':    this.y = CONFIG.GY - 82; this.w = 44; this.h = 44; break;
+      case 'deadline':   this.y = CONFIG.GY - 36; this.w = 44; this.h = 44; break;
+      case 'prod_error': this.y = CONFIG.GY - 26; this.w = 44; this.h = 44; break;
     }
     this.oy = this.y;
   }
