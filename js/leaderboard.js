@@ -60,19 +60,16 @@ const Leaderboard = (() => {
 
   async function _cloudSubmit(entry) {
     try {
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/submit-score`, {
+      await fetch(`${SUPABASE_URL}/rest/v1/leaderboard`, {
         method: 'POST',
         headers: {
           apikey: SUPABASE_KEY,
           Authorization: `Bearer ${SUPABASE_KEY}`,
           'Content-Type': 'application/json',
+          Prefer: 'return=minimal',
         },
         body: JSON.stringify(entry),
       });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        console.warn('[Leaderboard] Submission rejected:', err.error || res.status);
-      }
     } catch {}
   }
 

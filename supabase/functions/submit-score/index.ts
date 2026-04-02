@@ -33,24 +33,31 @@ Deno.serve(async (req) => {
     year_reached?: number; game_duration_ms: number; token: string;
   };
 
+  // ── Debug: log received values ───────────────────────────
+  console.log('[submit-score] received:', JSON.stringify({ name, score, game_duration_ms, tokenLen: token?.length }));
+
   // ── Field presence ────────────────────────────────────────
   if (!name || typeof score !== 'number' || !token || typeof game_duration_ms !== 'number') {
+    console.log('[submit-score] FAIL field-presence:', { name: !!name, scoreType: typeof score, token: !!token, durType: typeof game_duration_ms });
     return json({ error: 'Missing required fields' }, 400);
   }
 
   // ── Score bounds ──────────────────────────────────────────
   if (score < 0 || score > MAX_SCORE) {
+    console.log('[submit-score] FAIL score-bounds:', score);
     return json({ error: 'Score out of range' }, 400);
   }
 
   // ── Duration plausibility ─────────────────────────────────
   if (game_duration_ms < MIN_DURATION_MS || game_duration_ms > MAX_DURATION_MS) {
+    console.log('[submit-score] FAIL duration:', game_duration_ms, 'min:', MIN_DURATION_MS, 'max:', MAX_DURATION_MS);
     return json({ error: 'Invalid game duration' }, 400);
   }
 
   // ── Score vs duration sanity check ────────────────────────
   const maxPossible = (game_duration_ms / 1000) * MAX_PTS_PER_SEC + 1000; // +1000 year-10 bonus
   if (score > maxPossible) {
+    console.log('[submit-score] FAIL sanity:', score, '>', maxPossible);
     return json({ error: 'Score exceeds temporal possibility' }, 400);
   }
 
@@ -68,6 +75,7 @@ Deno.serve(async (req) => {
     .join('')
     .slice(0, 32);
 
+  console.log('[submit-score] token check — msg:', msg, '| expected:', expectedToken, '| got:', token);
   if (token !== expectedToken) {
     return json({ error: 'Invalid token' }, 403);
   }

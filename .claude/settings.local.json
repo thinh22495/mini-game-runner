@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(wc -l /d/Code/mini-game/js/*.js)"
+      "Bash(wc -l /d/Code/mini-game/js/*.js)",
+      "Bash(winget --version)",
+      "Bash(curl -L -o \"f:/ai/mini-game-runner/supabase.exe\" \"https://github.com/supabase/cli/releases/latest/download/supabase_windows_amd64.exe\")"
     ]
   }
 }
