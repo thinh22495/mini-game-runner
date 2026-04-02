@@ -60,6 +60,8 @@ const Leaderboard = (() => {
 
   async function _cloudSubmit(entry) {
     try {
+      // Chỉ gửi các field có trong bảng — loại bỏ token, game_duration_ms, created_at
+      const { name, role, score, rank_label, year_reached } = entry;
       await fetch(`${SUPABASE_URL}/rest/v1/leaderboard`, {
         method: 'POST',
         headers: {
@@ -68,7 +70,7 @@ const Leaderboard = (() => {
           'Content-Type': 'application/json',
           Prefer: 'return=minimal',
         },
-        body: JSON.stringify(entry),
+        body: JSON.stringify({ name, role, score, rank_label, year_reached }),
       });
     } catch {}
   }
