@@ -113,5 +113,12 @@ function getRank(s) {
   return r;
 }
 
+const ANTI_CHEAT = {
+  SALT:        'vhec10y-2026',
+  MAX_SCORE:   25000,
+  MIN_GAME_MS: 10000,
+  MAX_GAME_MS: 400000,
+};
+
 // Apply at boot
 Settings.load();

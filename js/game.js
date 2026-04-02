@@ -5,6 +5,22 @@ function hit(a, b) {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
+// ── ANTI-CHEAT: score signing ────────────────────────────────
+async function signScore(score, gTimeMs, name) {
+  const msg = `${score}|${Math.floor(gTimeMs)}|${name.toLowerCase().trim()}`;
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw', enc.encode(ANTI_CHEAT.SALT),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false, ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(msg));
+  return Array.from(new Uint8Array(sig))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('')
+    .slice(0, 32);
+}
+
 // ── GAME CLASS ───────────────────────────────────────────────
 class Game {
   constructor() {
@@ -16,7 +32,16 @@ class Game {
 
     this.pName = ''; this.pRole = '';
 
-    this.score    = 0; this.gTime  = 0; this.frame  = 0; this.lastTs = 0;
+    // Protected score — rejects console assignments above MAX_SCORE
+    let _score = 0;
+    Object.defineProperty(this, 'score', {
+      get:          () => _score,
+      set:          v  => { _score = v < 0 ? 0 : v > ANTI_CHEAT.MAX_SCORE ? _score : Math.floor(v); },
+      enumerable:   false,
+      configurable: false,
+    });
+
+    this.gTime  = 0; this.frame  = 0; this.lastTs = 0;
     this.curYear  = 1; this.yearProg = 0; this.lastMsYr = 0;
     this.gSpeed   = CONFIG.BASE_SPD;
 
@@ -47,6 +72,7 @@ class Game {
     });
 
     Sprites.preload();
+    this._setupDevToolsDetection();
   }
 
   // ── SETTINGS ─────────────────────────────────────────────────
@@ -642,13 +668,17 @@ class Game {
     this._show('sOver');
     if (win) SoundEngine.play('ms'); else SoundEngine.play('over');
 
-    // Submit to leaderboard
-    Leaderboard.submit({
-      name:         this.pName,
-      role:         this.pRole,
-      score:        this.score,
-      rank_label:   rank.label,
-      year_reached: this.curYear,
+    // Submit to leaderboard with signed token
+    signScore(this.score, this.gTime, this.pName).then(token => {
+      Leaderboard.submit({
+        name:             this.pName,
+        role:             this.pRole,
+        score:            this.score,
+        rank_label:       rank.label,
+        year_reached:     this.curYear,
+        game_duration_ms: Math.floor(this.gTime),
+        token,
+      });
     });
   }
 
@@ -699,6 +729,28 @@ class Game {
     this.draw();
   }
 
+  // ── ANTI-CHEAT: DevTools detection ──────────────────────────
+  _setupDevToolsDetection() {
+    let suspectCount = 0;
+    setInterval(() => {
+      const docked =
+        window.outerWidth  - window.innerWidth  > 160 ||
+        window.outerHeight - window.innerHeight > 160;
+      if (docked) {
+        suspectCount++;
+        if (suspectCount >= 2 &&
+            (this.state === 'PLAYING' || this.state === 'TUTORIAL' ||
+             this.state === 'PAUSED'  || this.state === 'DYING')) {
+          suspectCount = 0;
+          this._goToStart();
+          this._showToast('⚠️ Công cụ phát triển đã bị phát hiện. Game đã được đặt lại.', 5000);
+        }
+      } else {
+        suspectCount = 0;
+      }
+    }, 500);
+  }
+
   start() {
     this.bg.initMatrix();
     requestAnimationFrame(ts => { this.lastTs = ts; this.loop(ts); });
@@ -709,5 +761,4 @@ class Game {
 document.addEventListener('DOMContentLoaded', () => {
   const game = new Game();
   game.start();
-  window._game = game;
 });
