@@ -723,7 +723,18 @@ class Game {
   // ── LOOP ────────────────────────────────────────────────────
   loop(ts) {
     requestAnimationFrame(ts2 => this.loop(ts2));
-    const dt = Math.min(ts - this.lastTs, 50);
+    const rawDt = ts - this.lastTs;
+
+    // Kỹ thuật 3: Debugger pause detection (undocked DevTools — breakpoint/step)
+    // Khi debugger bị dừng, requestAnimationFrame bị treo → rawDt > 3s khi tiếp tục
+    if (rawDt > 3000 && (this.state === 'PLAYING' || this.state === 'PAUSED')) {
+      this.lastTs = ts;
+      this._goToStart();
+      this._showToast('⚠️ Công cụ phát triển đã bị phát hiện. Game đã được đặt lại.', 5000);
+      return;
+    }
+
+    const dt = Math.min(rawDt, 50);
     this.lastTs = ts;
     if (this.state === 'PLAYING' || this.state === 'DYING') this.update(dt);
     this.draw();
@@ -731,46 +742,68 @@ class Game {
 
   // ── ANTI-CHEAT: DevTools detection ──────────────────────────
   _setupDevToolsDetection() {
-    let suspectCount = 0;
+    // Baseline viewport captured while not playing — detects relative shrinkage
+    let _baseW = window.innerWidth;
+    let _baseH = window.innerHeight;
 
-    // Method A: window size delta (docked DevTools — bottom/right panel)
-    const _sizeOpen = () =>
-      window.outerWidth  - window.innerWidth  > 160 ||
-      window.outerHeight - window.innerHeight > 160;
-
-    // Method B: console element id getter (Console tab open — works when undocked too)
-    let _consoleFlag = false;
-    const _probe = document.createElement('div');
-    Object.defineProperty(_probe, 'id', {
-      get: () => { _consoleFlag = true; return ''; },
-      configurable: true,
-    });
+    const _devOpen = () =>
+      // Relative: viewport shrank since game started (DevTools opened during play)
+      _baseH - window.innerHeight > 150 ||
+      _baseW - window.innerWidth  > 150;
 
     const _tryKick = () => {
       if (this.state === 'PLAYING' || this.state === 'TUTORIAL' ||
           this.state === 'PAUSED'  || this.state === 'DYING') {
-        suspectCount = 0;
         this._goToStart();
         this._showToast('⚠️ Công cụ phát triển đã bị phát hiện. Game đã được đặt lại.', 5000);
       }
     };
 
-    // Immediate kick on window resize (DevTools dock/undock triggers resize)
-    window.addEventListener('resize', () => { if (_sizeOpen()) _tryKick(); });
+    const _check = () => {
+      if (this.state === 'START' || this.state === 'OVER') {
+        // Keep baseline current while player is not in-game
+        _baseW = window.innerWidth;
+        _baseH = window.innerHeight;
+      } else if (_devOpen()) {
+        _tryKick();
+      }
+    };
 
-    // Polling every 1s: size check + console tab check
+    // Immediate detection when window resizes (DevTools dock/undock fires resize)
+    window.addEventListener('resize', _check);
+    // Polling fallback every 500ms (kỹ thuật 1: window size)
+    setInterval(_check, 500);
+
+    // Kỹ thuật 4: console.log timing (undocked DevTools — Console tab open)
+    // Khi Console tab đang render, console.log tốn thêm ~1–5ms; khi đóng gần như 0ms
+    // Đo baseline rồi so sánh — nếu vượt ngưỡng nhiều lần liên tiếp thì kick
+    let _consoleBaseline = null;
+    let _consoleSuspect  = 0;
     setInterval(() => {
-      _consoleFlag = false;
-      console.log(_probe); // Chrome formats this element and calls the id getter if Console is open
-      setTimeout(() => {
-        if (_sizeOpen() || _consoleFlag) {
-          suspectCount++;
-          if (suspectCount >= 2) _tryKick();
-        } else {
-          suspectCount = 0;
-        }
-      }, 100);
-    }, 1000);
+      const t0 = performance.now();
+      console.log(' ');
+      const elapsed = performance.now() - t0;
+
+      if (_consoleBaseline === null) {
+        _consoleBaseline = elapsed; // first run: establish baseline
+        return;
+      }
+      // Smooth baseline khi console đóng (exponential moving average)
+      if (elapsed < _consoleBaseline * 3) {
+        _consoleBaseline = _consoleBaseline * 0.9 + elapsed * 0.1;
+      }
+
+      // Console đang mở nếu elapsed > 5× baseline và > 1ms tuyệt đối
+      const consoleOpen = elapsed > Math.max(_consoleBaseline * 5, 1);
+      if (consoleOpen &&
+          (this.state === 'PLAYING' || this.state === 'TUTORIAL' ||
+           this.state === 'PAUSED'  || this.state === 'DYING')) {
+        _consoleSuspect++;
+        if (_consoleSuspect >= 3) { _consoleSuspect = 0; _tryKick(); }
+      } else {
+        _consoleSuspect = 0;
+      }
+    }, 1500);
   }
 
   start() {
