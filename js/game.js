@@ -732,23 +732,45 @@ class Game {
   // ── ANTI-CHEAT: DevTools detection ──────────────────────────
   _setupDevToolsDetection() {
     let suspectCount = 0;
-    setInterval(() => {
-      const docked =
-        window.outerWidth  - window.innerWidth  > 160 ||
-        window.outerHeight - window.innerHeight > 160;
-      if (docked) {
-        suspectCount++;
-        if (suspectCount >= 2 &&
-            (this.state === 'PLAYING' || this.state === 'TUTORIAL' ||
-             this.state === 'PAUSED'  || this.state === 'DYING')) {
-          suspectCount = 0;
-          this._goToStart();
-          this._showToast('⚠️ Công cụ phát triển đã bị phát hiện. Game đã được đặt lại.', 5000);
-        }
-      } else {
+
+    // Method A: window size delta (docked DevTools — bottom/right panel)
+    const _sizeOpen = () =>
+      window.outerWidth  - window.innerWidth  > 160 ||
+      window.outerHeight - window.innerHeight > 160;
+
+    // Method B: console element id getter (Console tab open — works when undocked too)
+    let _consoleFlag = false;
+    const _probe = document.createElement('div');
+    Object.defineProperty(_probe, 'id', {
+      get: () => { _consoleFlag = true; return ''; },
+      configurable: true,
+    });
+
+    const _tryKick = () => {
+      if (this.state === 'PLAYING' || this.state === 'TUTORIAL' ||
+          this.state === 'PAUSED'  || this.state === 'DYING') {
         suspectCount = 0;
+        this._goToStart();
+        this._showToast('⚠️ Công cụ phát triển đã bị phát hiện. Game đã được đặt lại.', 5000);
       }
-    }, 500);
+    };
+
+    // Immediate kick on window resize (DevTools dock/undock triggers resize)
+    window.addEventListener('resize', () => { if (_sizeOpen()) _tryKick(); });
+
+    // Polling every 1s: size check + console tab check
+    setInterval(() => {
+      _consoleFlag = false;
+      console.log(_probe); // Chrome formats this element and calls the id getter if Console is open
+      setTimeout(() => {
+        if (_sizeOpen() || _consoleFlag) {
+          suspectCount++;
+          if (suspectCount >= 2) _tryKick();
+        } else {
+          suspectCount = 0;
+        }
+      }, 100);
+    }, 1000);
   }
 
   start() {
