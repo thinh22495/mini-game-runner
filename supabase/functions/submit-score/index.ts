@@ -8,7 +8,18 @@ const MAX_DURATION_MS  = 400_000;  // at most ~6.7 minutes
 const MAX_PTS_PER_SEC  = 55;       // generous ceiling including combo bursts
 const RATE_LIMIT_MIN   = 2;        // one submission per name per 2 minutes
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin':  '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'apikey, authorization, content-type',
+};
+
 Deno.serve(async (req) => {
+  // Handle CORS preflight (browser sends OPTIONS before POST)
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+
   if (req.method !== 'POST') {
     return json({ error: 'Method not allowed' }, 405);
   }
@@ -100,6 +111,6 @@ Deno.serve(async (req) => {
 function json(data: unknown, status: number) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
   });
 }
